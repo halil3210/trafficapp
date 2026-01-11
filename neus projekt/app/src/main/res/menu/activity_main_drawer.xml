@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:showIn="navigation_view">
+
+    <group android:checkableBehavior="single">
+        <item
+            android:id="@+id/nav_home"
+            android:icon="@android:drawable/ic_menu_manage"
+            android:title="@string/menu_home" />
+        <item
+            android:id="@+id/nav_blocking"
+            android:icon="@android:drawable/ic_menu_close_clear_cancel"
+            android:title="@string/menu_blocking" />
+        <item
+            android:id="@+id/nav_visualization"
+            android:icon="@android:drawable/ic_menu_info_details"
+            android:title="@string/menu_visualization" />
+        <item
+            android:id="@+id/nav_settings"
+            android:icon="@android:drawable/ic_menu_preferences"
+            android:title="@string/menu_settings" />
+        <item
+            android:id="@+id/nav_vpn_toggle"
+            android:icon="@android:drawable/ic_menu_upload"
+            android:title="@string/menu_vpn_toggle" />
+    </group>
+</menu>

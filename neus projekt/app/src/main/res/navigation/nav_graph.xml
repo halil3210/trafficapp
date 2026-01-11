@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/homeFragment">
+
+    <fragment
+        android:id="@+id/homeFragment"
+        android:name="alie.ui.home.HomeFragment"
+        android:label="Home"
+        tools:layout="@layout/fragment_home">
+        <action
+            android:id="@+id/action_home_to_app_detail"
+            app:destination="@id/appDetailFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/appDetailFragment"
+        android:name="alie.ui.appdetail.AppDetailFragment"
+        android:label="App Details"
+        tools:layout="@layout/fragment_app_detail">
+        <argument
+            android:name="packageName"
+            app:argType="string" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/blockingFragment"
+        android:name="alie.ui.blocking.BlockingFragment"
+        android:label="@string/blocking_title"
+        tools:layout="@layout/fragment_blocking">
+        <action
+            android:id="@+id/action_blocking_to_rules"
+            app:destination="@id/blockingRulesFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/blockingRulesFragment"
+        android:name="alie.ui.blocking.BlockingRulesFragment"
+        android:label="@string/blocking_rules_title"
+        tools:layout="@layout/fragment_blocking_rules">
+        <argument
+            android:name="packageName"
+            app:argType="string" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/settingsFragment"
+        android:name="alie.ui.settings.SettingsFragment"
+        android:label="@string/settings_title"
+        tools:layout="@layout/fragment_settings" />
+
+    <fragment
+        android:id="@+id/visualizationFragment"
+        android:name="alie.ui.visualization.TrafficVisualizationFragment"
+        android:label="@string/visualization_title"
+        tools:layout="@layout/fragment_traffic_visualization" />
+
+    <fragment
+        android:id="@+id/permissionRequestFragment"
+        android:name="alie.ui.permissions.PermissionRequestFragment"
+        android:label="Berechtigungen"
+        tools:layout="@layout/fragment_permission_request">
+        <action
+            android:id="@+id/action_permission_to_home"
+            app:destination="@id/homeFragment" />
+    </fragment>
+</navigation>

@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Traffic Monitor</string>
+
+    <!-- Navigation -->
+    <string name="navigation_drawer_open">Open navigation drawer</string>
+    <string name="navigation_drawer_close">Close navigation drawer</string>
+
+    <!-- Menu Items -->
+    <string name="menu_home">Apps</string>
+    <string name="menu_settings">Einstellungen</string>
+    <string name="menu_vpn_toggle">VPN aktivieren</string>
+    <string name="menu_vpn_toggle_stop">VPN deaktivieren</string>
+
+    <!-- Tabs -->
+    <string name="tab_permissions">Berechtigungen</string>
+    <string name="tab_incoming_traffic">Eingehender Traffic</string>
+    <string name="tab_outgoing_traffic">Ausgehender Traffic</string>
+
+    <!-- App Detail -->
+    <string name="app_version">Version</string>
+    <string name="app_package">Paket</string>
+
+    <!-- States -->
+    <string name="loading">Lädt...</string>
+    <string name="no_apps_found">Keine Apps gefunden</string>
+    <string name="search_apps">Apps suchen...</string>
+    <string name="no_permissions">Keine Berechtigungen</string>
+    <string name="no_traffic_data">Keine Traffic-Daten verfügbar</string>
+    <string name="export_traffic">Traffic exportieren</string>
+
+    <!-- Permissions -->
+    <string name="permission_granted">Erlaubt</string>
+    <string name="permission_denied">Verweigert</string>
+
+    <!-- Traffic -->
+    <string name="traffic_wifi">WiFi</string>
+    <string name="traffic_mobile">Mobil</string>
+    <string name="traffic_incoming">Eingehend</string>
+    <string name="traffic_outgoing">Ausgehend</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_monitoring">Überwachung</string>
+    <string name="settings_privacy">Datenschutz</string>
+    <string name="settings_about">Über</string>
+
+    <!-- VPN -->
+    <string name="vpn_title">VPN Service</string>
+    <string name="vpn_description">Für detailliertes Traffic-Monitoring</string>
+    <string name="vpn_start">VPN starten</string>
+    <string name="vpn_stop">VPN stoppen</string>
+    <string name="vpn_grant_permission">VPN-Berechtigung erteilen</string>
+
+    <!-- Navigation -->
+    <string name="nav_header_desc">Navigation header</string>
+    <string name="nav_header_subtitle">Traffic Monitor</string>
+
+    <!-- App Detail -->
+    <string name="back">Zurück</string>
+    <string name="app_details">App-Details</string>
+
+    <!-- Blocking -->
+    <string name="menu_blocking">Blocking</string>
+    <string name="blocking_title">App Blocking</string>
+    <string name="blocking_rules_title">Blocking Regeln</string>
+    
+    <!-- Permissions -->
+    <string name="permissions_title">Berechtigungen</string>
+    <string name="permission_usage_stats">Nutzungsstatistiken</string>
+    <string name="permission_vpn">VPN-Zugriff</string>
+    <string name="permission_notification">Benachrichtigungen</string>
+    <string name="tab_blocked">Blockiert</string>
+    <string name="tab_whitelist">Whitelist</string>
+    <string name="no_blocked_apps">Keine blockierten Apps</string>
+    <string name="no_whitelisted_apps">Keine Apps auf der Whitelist</string>
+    <string name="no_rules">Keine Regeln vorhanden</string>
+    <string name="view_rules">Regeln</string>
+    <string name="app_icon">App Icon</string>
+    <string name="block_app">App blockieren</string>
+    <string name="unblock_app">App entsperren</string>
+
+    <!-- Settings Monitoring -->
+    <string name="settings_auto_start_monitoring">Automatischer Start</string>
+    <string name="settings_auto_start_monitoring_desc">VPN automatisch beim App-Start aktivieren</string>
+    <string name="settings_aggregation_interval">Aggregierungs-Intervall (Sekunden)</string>
+    <string name="settings_traffic_history_days">Traffic-Historie (Tage)</string>
+    <string name="settings_monitor_system_apps">System-Apps überwachen</string>
+    <string name="settings_monitor_system_apps_desc">Auch System-Apps im Traffic-Monitoring anzeigen</string>
+    <string name="settings_notification_enabled">Benachrichtigungen aktivieren</string>
+
+    <!-- Settings Privacy -->
+    <string name="settings_auto_delete_old_data">Alte Daten automatisch löschen</string>
+    <string name="settings_delete_data_after_days">Löschen nach (Tage)</string>
+    <string name="settings_anonymize_data">Daten anonymisieren</string>
+    <string name="settings_share_usage_stats">Nutzungsstatistiken teilen</string>
+
+    <!-- Settings Export/Import -->
+    <string name="settings_export_import">Export/Import</string>
+    <string name="settings_auto_export_enabled">Automatischer Export</string>
+    <string name="settings_export_interval_days">Export-Intervall (Tage)</string>
+    <string name="settings_export_data">Daten exportieren</string>
+    <string name="settings_import_data">Daten importieren</string>
+    <string name="settings_clear_all_data">Alle Daten löschen</string>
+
+    <!-- Visualization -->
+    <string name="menu_visualization">Visualisierung</string>
+    <string name="visualization_title">Traffic Visualisierung</string>
+    <string name="select_app">App auswählen</string>
+    <string name="select_time_range">Zeitraum auswählen</string>
+    <string name="refresh">Aktualisieren</string>
+    <string name="traffic_over_time">Traffic-Verlauf</string>
+    <string name="network_type_comparison">Netzwerktyp-Vergleich</string>
+    <string name="network_type_overview">Netzwerktyp-Übersicht</string>
+    <string name="time_range_today">Heute</string>
+    <string name="time_range_week">Letzte Woche</string>
+    <string name="time_range_month">Letzter Monat</string>
+</resources>
