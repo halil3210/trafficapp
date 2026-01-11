@@ -1,10 +1,8 @@
 package alie
 
 import android.content.Intent
-import android.net.VpnService
 import android.os.Bundle
 import android.view.View
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.GravityCompat
 import androidx.drawerlayout.widget.DrawerLayout
@@ -17,8 +15,12 @@ import androidx.navigation.ui.setupWithNavController
 import com.google.android.material.navigation.NavigationView
 import com.google.android.material.snackbar.Snackbar
 import alie.R
-import alie.utils.VpnStatusHelper
+import alie.data.preferences.AppPreferences
+import alie.utils.AccessibilityUtils
 import alie.utils.PermissionHelper
+import alie.services.TrafficMonitorService
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 
 class MainActivity : AppCompatActivity() {
 
@@ -26,22 +28,13 @@ class MainActivity : AppCompatActivity() {
     private lateinit var navView: NavigationView
     private lateinit var appBarConfiguration: AppBarConfiguration
     private lateinit var navController: NavController
-    private var isVpnRunning = false
-
-    // VPN permission request launcher
-    private val vpnPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        if (result.resultCode == RESULT_OK) {
-            startVpnService()
-        } else {
-            showSnackbar("VPN-Berechtigung verweigert")
-            updateVpnMenuItem(false)
-        }
-    }
+    private var isMonitoringActive = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Apply high contrast theme if enabled
+        applyHighContrastThemeIfNeeded()
 
         setContentView(R.layout.activity_main)
 
@@ -59,17 +52,26 @@ class MainActivity : AppCompatActivity() {
         // Setup Drawer Menu
         setupDrawerMenu()
 
-        // Check VPN status
-        checkVpnStatus()
+        // Check monitoring status
+        checkMonitoringStatus()
+
+        // Handle widget intents
+        handleIntent(intent)
+
+        // Check if onboarding is needed
+        checkOnboardingStatus()
 
         // Check permissions on startup
         checkPermissionsOnStartup()
+
+        // Setup accessibility features
+        setupAccessibility()
     }
 
     override fun onResume() {
         super.onResume()
-        // Re-check VPN status when activity resumes (e.g., returning from settings)
-        checkVpnStatus()
+        // Re-check monitoring status when activity resumes
+        checkMonitoringStatus()
     }
 
     private fun setupNavigation() {
@@ -127,7 +129,7 @@ class MainActivity : AppCompatActivity() {
                     true
                 }
                 R.id.nav_vpn_toggle -> {
-                    toggleVpn()
+                    toggleMonitoring()
                     drawerLayout.closeDrawer(GravityCompat.START)
                     true
                 }
@@ -139,93 +141,91 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun toggleVpn() {
-        if (isVpnRunning) {
-            stopVpnService()
+    /**
+     * Toggle traffic monitoring service
+     */
+    private fun toggleMonitoring() {
+        if (isMonitoringActive) {
+            stopMonitoringService()
         } else {
-            requestVpnPermission()
+            startMonitoringService()
         }
     }
 
-    private fun requestVpnPermission() {
-        val vpnIntent = VpnService.prepare(this)
-        if (vpnIntent != null) {
-            // Request VPN permission
-            vpnPermissionLauncher.launch(vpnIntent)
-        } else {
-            // Permission already granted, start VPN
-            startVpnService()
-        }
-    }
-
-    private fun startVpnService() {
+    private fun startMonitoringService() {
         try {
-            val intent = Intent(this, alie.services.TrafficMonitorVpnService::class.java)
-            startService(intent)
+            val intent = Intent(this, TrafficMonitorService::class.java).apply {
+                action = TrafficMonitorService.ACTION_START_MONITORING
+            }
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                startForegroundService(intent)
+            } else {
+                startService(intent)
+            }
             
-            // Wait a bit for service to start, then check actual status
-            // Use a handler to check status after a short delay
             val rootView = findViewById<View>(android.R.id.content)
             rootView?.postDelayed(Runnable {
-                checkVpnStatus()
-                if (isVpnRunning) {
-                    showSnackbar("VPN-Service gestartet")
+                checkMonitoringStatus()
+                if (isMonitoringActive) {
+                    showSnackbar("Traffic-Monitoring gestartet")
                 } else {
-                    showSnackbar("VPN-Service konnte nicht gestartet werden")
+                    showSnackbar("Traffic-Monitoring konnte nicht gestartet werden")
                 }
-            }, 500) // 500ms delay to allow service to start
+            }, 500)
         } catch (e: Exception) {
-            showSnackbar("Fehler beim Starten des VPN-Services: ${e.message}")
-            updateVpnMenuItem(false)
+            showSnackbar("Fehler beim Starten des Monitoring-Services: ${e.message}")
+            updateMonitoringMenuItem(false)
         }
     }
 
-    private fun stopVpnService() {
+    private fun stopMonitoringService() {
         try {
-            val intent = Intent(this, alie.services.TrafficMonitorVpnService::class.java).apply {
-                action = alie.services.TrafficMonitorVpnService.ACTION_STOP_VPN
+            val intent = Intent(this, TrafficMonitorService::class.java).apply {
+                action = TrafficMonitorService.ACTION_STOP_MONITORING
             }
             startService(intent)
             
-            // Wait a bit for service to stop, then check actual status
             val rootView = findViewById<View>(android.R.id.content)
             rootView?.postDelayed(Runnable {
-                checkVpnStatus()
-                if (!isVpnRunning) {
-                    showSnackbar("VPN-Service gestoppt")
+                checkMonitoringStatus()
+                if (!isMonitoringActive) {
+                    showSnackbar("Traffic-Monitoring gestoppt")
                 } else {
-                    showSnackbar("VPN-Service konnte nicht gestoppt werden")
+                    showSnackbar("Traffic-Monitoring konnte nicht gestoppt werden")
                 }
-            }, 500) // 500ms delay to allow service to stop
+            }, 500)
         } catch (e: Exception) {
-            showSnackbar("Fehler beim Stoppen des VPN-Services: ${e.message}")
-            checkVpnStatus() // Re-check status on error
+            showSnackbar("Fehler beim Stoppen des Monitoring-Services: ${e.message}")
+            checkMonitoringStatus()
         }
     }
 
-    private fun checkVpnStatus() {
-        // Check if VPN service is actually running
-        isVpnRunning = VpnStatusHelper.isVpnServiceRunning(this)
-        updateVpnMenuItem(isVpnRunning)
+    private fun checkMonitoringStatus() {
+        // Check if monitoring service is running
+        val activityManager = getSystemService(android.app.ActivityManager::class.java)
+        val runningServices = activityManager.getRunningServices(Integer.MAX_VALUE)
         
-        // Log status for debugging
-        android.util.Log.d("MainActivity", "VPN Status: ${VpnStatusHelper.getVpnStatusString(this)}")
+        isMonitoringActive = runningServices.any { service ->
+            service.service.className == TrafficMonitorService::class.java.name
+        }
+        
+        updateMonitoringMenuItem(isMonitoringActive)
+        android.util.Log.d("MainActivity", "Monitoring Status: $isMonitoringActive")
     }
 
-    private fun updateVpnMenuItem(isRunning: Boolean) {
+    private fun updateMonitoringMenuItem(isActive: Boolean) {
         val menuItem = navView.menu.findItem(R.id.nav_vpn_toggle)
         menuItem?.apply {
-            title = if (isRunning) {
-                getString(R.string.vpn_stop)
+            title = if (isActive) {
+                getString(R.string.monitoring_stop)
             } else {
-                getString(R.string.vpn_start)
+                getString(R.string.monitoring_start)
             }
-            // Change icon based on status
             setIcon(
-                if (isRunning) {
-                    android.R.drawable.ic_menu_close_clear_cancel
+                if (isActive) {
+                    R.drawable.ic_vpn_active
                 } else {
-                    android.R.drawable.ic_menu_upload
+                    R.drawable.ic_nav_vpn
                 }
             )
         }
@@ -255,10 +255,33 @@ class MainActivity : AppCompatActivity() {
         /**
          * Check permissions on startup and navigate to permission request if needed
          */
+        private fun handleIntent(intent: Intent?) {
+            intent?.let {
+                // No widget actions to handle - widget removed
+            }
+        }
+
+        override fun onNewIntent(intent: Intent) {
+            super.onNewIntent(intent)
+            handleIntent(intent)
+        }
+
+        private fun checkOnboardingStatus() {
+            // Check if user has completed onboarding
+            val onboardingCompleted = runBlocking {
+                AppPreferences(this@MainActivity).onboardingCompleted.first()
+            }
+
+            if (onboardingCompleted.not()) {
+                // Show onboarding instead of home
+                navController.navigate(R.id.onboardingFragment)
+            }
+        }
+
         private fun checkPermissionsOnStartup() {
             // Check if critical permissions are missing
             val missingPermissions = PermissionHelper.getMissingPermissions(this)
-            
+
             // Only show permission request if critical permissions are missing
             // and we're not already on the permission request fragment
             if (missingPermissions.contains(PermissionHelper.RequiredPermission.PACKAGE_USAGE_STATS)) {
@@ -266,6 +289,39 @@ class MainActivity : AppCompatActivity() {
                 if (currentDestination != R.id.permissionRequestFragment) {
                     navController.navigate(R.id.permissionRequestFragment)
                 }
+            }
+        }
+
+        /**
+         * Setup accessibility features for the app
+         */
+        private fun setupAccessibility() {
+            // Enable important for accessibility for key navigation elements
+            navView.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+
+            // Setup accessibility info for navigation drawer
+            drawerLayout.contentDescription = getString(R.string.navigation_drawer_description)
+
+            // Setup accessibility for toolbar
+            val toolbar = findViewById<androidx.appcompat.widget.Toolbar>(R.id.toolbar)
+            toolbar.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+            toolbar.contentDescription = getString(R.string.app_bar_description)
+
+            // Log accessibility status for debugging
+            val highContrastEnabled = AccessibilityUtils.isHighContrastEnabled(this)
+            val largeTextEnabled = AccessibilityUtils.isLargeTextEnabled(this)
+            val talkBackEnabled = AccessibilityUtils.isTalkBackEnabled(this)
+            val fontScale = AccessibilityUtils.getFontScale(this)
+
+            android.util.Log.d("Accessibility", "High Contrast: $highContrastEnabled, Large Text: $largeTextEnabled, TalkBack: $talkBackEnabled, Font Scale: $fontScale")
+        }
+
+        /**
+         * Apply high contrast theme if the user has enabled high contrast in system settings
+         */
+        private fun applyHighContrastThemeIfNeeded() {
+            if (AccessibilityUtils.isHighContrastEnabled(this)) {
+                setTheme(R.style.Theme_TrafficMonitor_HighContrast)
             }
         }
     }

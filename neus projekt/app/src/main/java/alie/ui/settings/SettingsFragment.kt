@@ -9,12 +9,12 @@ import android.view.ViewGroup
 import android.widget.*
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.result.ActivityResultLauncher
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import android.widget.Toast
 import alie.R
 import alie.data.export.DataExporter
 import alie.data.database.TrafficDatabase
@@ -28,6 +28,8 @@ class SettingsFragment : Fragment() {
     // Activity Result Launchers - must be initialized before onCreate
     private lateinit var exportFileLauncher: ActivityResultLauncher<String>
     private lateinit var importFileLauncher: ActivityResultLauncher<String?>
+    private lateinit var backupFileLauncher: ActivityResultLauncher<String>
+    private lateinit var restoreFileLauncher: ActivityResultLauncher<String?>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,24 +45,12 @@ class SettingsFragment : Fragment() {
                         val success = exporter.exportAllData(uri)
                         if (success) {
                             viewModel.setLastExportTime(System.currentTimeMillis())
-                            Toast.makeText(
-                                requireContext(),
-                                "Daten erfolgreich exportiert",
-                                Toast.LENGTH_SHORT
-                            ).show()
+                            showStatusMessage("Daten erfolgreich exportiert")
                         } else {
-                            Toast.makeText(
-                                requireContext(),
-                                "Fehler beim Exportieren der Daten",
-                                Toast.LENGTH_SHORT
-                            ).show()
+                            showStatusMessage("Fehler beim Exportieren der Daten", true)
                         }
                     } catch (e: Exception) {
-                        Toast.makeText(
-                            requireContext(),
-                            "Fehler beim Exportieren: ${e.message}",
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        showStatusMessage("Fehler beim Exportieren: ${e.message}", true)
                     }
                 }
             }
@@ -75,24 +65,52 @@ class SettingsFragment : Fragment() {
                         val exporter = DataExporter(requireContext())
                         val success = exporter.importData(uri)
                         if (success) {
-                            Toast.makeText(
-                                requireContext(),
-                                "Daten erfolgreich importiert",
-                                Toast.LENGTH_SHORT
-                            ).show()
+                            showStatusMessage("Daten erfolgreich importiert")
                         } else {
-                            Toast.makeText(
-                                requireContext(),
-                                "Fehler beim Importieren der Daten",
-                                Toast.LENGTH_SHORT
-                            ).show()
+                            showStatusMessage("Fehler beim Importieren der Daten", true)
                         }
                     } catch (e: Exception) {
-                        Toast.makeText(
-                            requireContext(),
-                            "Fehler beim Importieren: ${e.message}",
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        showStatusMessage("Fehler beim Importieren: ${e.message}", true)
+                    }
+                }
+            }
+        }
+
+        // Initialize Backup File Launcher
+        backupFileLauncher = registerForActivityResult(
+            ActivityResultContracts.CreateDocument("application/json")
+        ) { uri: Uri? ->
+            if (uri != null && ::viewModel.isInitialized) {
+                lifecycleScope.launch {
+                    try {
+                        val result = viewModel.createBlockingRulesBackup(uri)
+                        if (result.isSuccess) {
+                            showStatusMessage(getString(R.string.backup_success))
+                        } else {
+                            showStatusMessage(getString(R.string.backup_failed), true)
+                        }
+                    } catch (e: Exception) {
+                        showStatusMessage(getString(R.string.backup_failed), true)
+                    }
+                }
+            }
+        }
+
+        // Initialize Restore File Launcher
+        restoreFileLauncher = registerForActivityResult(
+            ActivityResultContracts.GetContent()
+        ) { uri: Uri? ->
+            if (uri != null && ::viewModel.isInitialized) {
+                lifecycleScope.launch {
+                    try {
+                        val result = viewModel.restoreBlockingRulesBackup(uri)
+                        if (result.isSuccess) {
+                            showStatusMessage(getString(R.string.restore_success))
+                        } else {
+                            showStatusMessage(getString(R.string.restore_failed), true)
+                        }
+                    } catch (e: Exception) {
+                        showStatusMessage(getString(R.string.restore_failed), true)
                     }
                 }
             }
@@ -115,6 +133,21 @@ class SettingsFragment : Fragment() {
         setupViewModel()
         setupUI()
         observePreferences()
+    }
+
+    private fun showStatusMessage(message: String, isError: Boolean = false) {
+        fragmentView?.let { view ->
+            val statusTextView = view.findViewById<TextView>(R.id.settingsStatusText)
+            statusTextView?.apply {
+                text = message
+                background = ContextCompat.getDrawable(requireContext(),
+                    if (isError) R.drawable.settings_status_error_background
+                    else R.drawable.settings_status_background)
+                visibility = View.VISIBLE
+                // Auto-hide after 3 seconds
+                postDelayed({ visibility = View.GONE }, 3000)
+            }
+        }
     }
 
     override fun onDestroyView() {
@@ -151,6 +184,15 @@ class SettingsFragment : Fragment() {
             viewModel.setNotificationEnabled(isChecked)
         }
 
+        // Custom notification switches
+        setupSwitch(R.id.switchNotifyBlockedApps) { isChecked ->
+            viewModel.setNotifyBlockedApps(isChecked)
+        }
+
+        setupSwitch(R.id.switchNotifyTrafficWarnings) { isChecked ->
+            viewModel.setNotifyTrafficWarnings(isChecked)
+        }
+
         // Privacy section
         setupSwitch(R.id.switchAutoDeleteOldData) { isChecked ->
             viewModel.setAutoDeleteOldData(isChecked)
@@ -177,6 +219,12 @@ class SettingsFragment : Fragment() {
             viewModel.setExportIntervalDays(progress)
         }
 
+        // Traffic warning threshold (10-1000 MB)
+        setupSeekBar(R.id.seekBarTrafficWarningThreshold, 10, 1000) { progress ->
+            val bytes = progress.toLong() * 1024 * 1024 // Convert MB to bytes
+            viewModel.setTrafficWarningThreshold(bytes)
+        }
+
         // Export button
         val exportButton = fragmentView?.findViewById<Button>(R.id.buttonExportData)
         exportButton?.setOnClickListener {
@@ -193,6 +241,18 @@ class SettingsFragment : Fragment() {
         val clearDataButton = fragmentView?.findViewById<Button>(R.id.buttonClearAllData)
         clearDataButton?.setOnClickListener {
             clearAllData()
+        }
+
+        // Backup blocking rules button
+        val backupButton = fragmentView?.findViewById<Button>(R.id.buttonBackupBlockingRules)
+        backupButton?.setOnClickListener {
+            backupBlockingRules()
+        }
+
+        // Restore blocking rules button
+        val restoreButton = fragmentView?.findViewById<Button>(R.id.buttonRestoreBlockingRules)
+        restoreButton?.setOnClickListener {
+            restoreBlockingRules()
         }
     }
 
@@ -270,6 +330,28 @@ class SettingsFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewModel.notificationEnabled.collect { value ->
                 fragmentView?.findViewById<Switch>(R.id.switchNotificationEnabled)?.isChecked = value
+            }
+        }
+
+        // Custom notification settings
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.notifyBlockedApps.collect { value ->
+                fragmentView?.findViewById<Switch>(R.id.switchNotifyBlockedApps)?.isChecked = value
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.notifyTrafficWarnings.collect { value ->
+                fragmentView?.findViewById<Switch>(R.id.switchNotifyTrafficWarnings)?.isChecked = value
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.trafficWarningThreshold.collect { value ->
+                val mbValue = (value / (1024 * 1024)).toInt()
+                val seekBar = fragmentView?.findViewById<SeekBar>(R.id.seekBarTrafficWarningThreshold)
+                seekBar?.progress = mbValue - 10 // Min 10 MB
+                fragmentView?.findViewById<TextView>(R.id.textTrafficWarningThresholdValue)?.text = "$mbValue MB"
             }
         }
 
@@ -380,6 +462,40 @@ class SettingsFragment : Fragment() {
                             Toast.LENGTH_SHORT
                         ).show()
                     }
+                }
+            }
+            .setNegativeButton("Abbrechen", null)
+            .show()
+    }
+
+    private fun backupBlockingRules() {
+        val dateFormat = java.text.SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", java.util.Locale.getDefault())
+        val fileName = "traffic_monitor_blocking_backup_${dateFormat.format(java.util.Date())}.json"
+
+        try {
+            backupFileLauncher.launch(fileName)
+        } catch (e: Exception) {
+            Toast.makeText(
+                requireContext(),
+                getString(R.string.backup_failed),
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+    private fun restoreBlockingRules() {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(getString(R.string.settings_restore_blocking_rules))
+            .setMessage("Möchten Sie wirklich Blocking-Regeln wiederherstellen? Bestehende Regeln werden überschrieben.")
+            .setPositiveButton(getString(R.string.settings_restore_blocking_rules)) { _, _ ->
+                try {
+                    restoreFileLauncher.launch("application/json")
+                } catch (e: Exception) {
+                    Toast.makeText(
+                        requireContext(),
+                        getString(R.string.restore_failed),
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             }
             .setNegativeButton("Abbrechen", null)

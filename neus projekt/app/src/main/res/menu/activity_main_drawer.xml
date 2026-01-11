@@ -6,23 +6,28 @@
     <group android:checkableBehavior="single">
         <item
             android:id="@+id/nav_home"
-            android:icon="@android:drawable/ic_menu_manage"
-            android:title="@string/menu_home" />
+            android:icon="@drawable/ic_nav_home"
+            android:title="@string/menu_home"
+            android:contentDescription="@string/nav_home_description" />
         <item
             android:id="@+id/nav_blocking"
-            android:icon="@android:drawable/ic_menu_close_clear_cancel"
-            android:title="@string/menu_blocking" />
+            android:icon="@drawable/ic_nav_blocking"
+            android:title="@string/menu_blocking"
+            android:contentDescription="@string/nav_blocking_description" />
         <item
             android:id="@+id/nav_visualization"
-            android:icon="@android:drawable/ic_menu_info_details"
-            android:title="@string/menu_visualization" />
+            android:icon="@drawable/ic_nav_analytics"
+            android:title="@string/menu_visualization"
+            android:contentDescription="@string/nav_visualization_description" />
         <item
             android:id="@+id/nav_settings"
-            android:icon="@android:drawable/ic_menu_preferences"
-            android:title="@string/menu_settings" />
+            android:icon="@drawable/ic_nav_settings"
+            android:title="@string/menu_settings"
+            android:contentDescription="@string/nav_settings_description" />
         <item
             android:id="@+id/nav_vpn_toggle"
-            android:icon="@android:drawable/ic_menu_upload"
-            android:title="@string/menu_vpn_toggle" />
+            android:icon="@drawable/ic_nav_vpn"
+            android:title="@string/menu_vpn_toggle"
+            android:contentDescription="@string/nav_vpn_toggle_description" />
     </group>
 </menu>

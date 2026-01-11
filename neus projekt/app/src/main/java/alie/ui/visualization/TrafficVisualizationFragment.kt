@@ -14,6 +14,7 @@ import com.github.mikephil.charting.components.Legend
 import com.github.mikephil.charting.components.XAxis
 import com.github.mikephil.charting.data.*
 import com.github.mikephil.charting.formatter.ValueFormatter
+import com.github.mikephil.charting.charts.HorizontalBarChart
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import alie.R
@@ -173,13 +174,126 @@ class TrafficVisualizationFragment : Fragment() {
             setEntryLabelTextSize(12f)
             setCenterText("Netzwerktyp")
             setCenterTextSize(14f)
-            
+
             legend.apply {
                 verticalAlignment = Legend.LegendVerticalAlignment.BOTTOM
                 horizontalAlignment = Legend.LegendHorizontalAlignment.CENTER
                 orientation = Legend.LegendOrientation.HORIZONTAL
                 setDrawInside(false)
                 textSize = 12f
+            }
+        }
+
+        // Hourly Usage Chart
+        val hourlyUsageChart = fragmentView?.findViewById<BarChart>(R.id.hourlyUsageChart)
+        hourlyUsageChart?.apply {
+            description.isEnabled = false
+            setTouchEnabled(true)
+            setDragEnabled(true)
+            setScaleEnabled(true)
+            setPinchZoom(false)
+            setBackgroundColor(Color.WHITE)
+
+            xAxis.apply {
+                position = XAxis.XAxisPosition.BOTTOM
+                setDrawGridLines(false)
+                textSize = 12f
+                valueFormatter = object : ValueFormatter() {
+                    private val hours = (0..23).map { String.format("%02d:00", it) }
+                    override fun getFormattedValue(value: Float): String {
+                        val index = value.toInt()
+                        return if (index >= 0 && index < hours.size) hours[index] else ""
+                    }
+                }
+            }
+
+            axisLeft.apply {
+                setDrawGridLines(true)
+                textSize = 12f
+                valueFormatter = object : ValueFormatter() {
+                    override fun getFormattedValue(value: Float): String {
+                        return formatBytes(value.toLong())
+                    }
+                }
+            }
+
+            axisRight.isEnabled = false
+
+            legend.apply {
+                isEnabled = false
+            }
+        }
+
+        // Daily Usage Chart
+        val dailyUsageChart = fragmentView?.findViewById<BarChart>(R.id.dailyUsageChart)
+        dailyUsageChart?.apply {
+            description.isEnabled = false
+            setTouchEnabled(true)
+            setDragEnabled(true)
+            setScaleEnabled(true)
+            setPinchZoom(false)
+            setBackgroundColor(Color.WHITE)
+
+            xAxis.apply {
+                position = XAxis.XAxisPosition.BOTTOM
+                setDrawGridLines(false)
+                textSize = 12f
+                valueFormatter = object : ValueFormatter() {
+                    private val days = arrayOf("So", "Mo", "Di", "Mi", "Do", "Fr", "Sa")
+                    override fun getFormattedValue(value: Float): String {
+                        val index = value.toInt()
+                        return if (index >= 0 && index < days.size) days[index] else ""
+                    }
+                }
+            }
+
+            axisLeft.apply {
+                setDrawGridLines(true)
+                textSize = 12f
+                valueFormatter = object : ValueFormatter() {
+                    override fun getFormattedValue(value: Float): String {
+                        return formatBytes(value.toLong())
+                    }
+                }
+            }
+
+            axisRight.isEnabled = false
+
+            legend.apply {
+                isEnabled = false
+            }
+        }
+
+        // Top Apps Chart
+        val topAppsChart = fragmentView?.findViewById<HorizontalBarChart>(R.id.topAppsChart)
+        topAppsChart?.apply {
+            description.isEnabled = false
+            setTouchEnabled(true)
+            setDragEnabled(true)
+            setScaleEnabled(true)
+            setPinchZoom(false)
+            setBackgroundColor(Color.WHITE)
+
+            xAxis.apply {
+                position = XAxis.XAxisPosition.BOTTOM
+                setDrawGridLines(false)
+                textSize = 12f
+                valueFormatter = object : ValueFormatter() {
+                    override fun getFormattedValue(value: Float): String {
+                        return formatBytes(value.toLong())
+                    }
+                }
+            }
+
+            axisLeft.apply {
+                setDrawLabels(false)
+                setDrawGridLines(false)
+            }
+
+            axisRight.isEnabled = false
+
+            legend.apply {
+                isEnabled = false
             }
         }
     }
@@ -240,12 +354,48 @@ class TrafficVisualizationFragment : Fragment() {
                 }
             }
         }
+
+        // Observe advanced analytics data
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.hourlyUsagePattern.collect { data ->
+                if (data.isNotEmpty()) {
+                    updateHourlyUsageChart(data)
+                }
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.dailyUsagePattern.collect { data ->
+                if (data.isNotEmpty()) {
+                    updateDailyUsageChart(data)
+                }
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.topAppsByTraffic.collect { data ->
+                if (data.isNotEmpty()) {
+                    updateTopAppsChart(data)
+                }
+            }
+        }
     }
 
     private fun loadInitialData() {
         viewModel.loadApps()
         loadTrafficData()
+        loadAdvancedAnalytics()
         startLiveUpdates()
+    }
+
+    private fun loadAdvancedAnalytics() {
+        val timeRange = when (timeRangeSpinner?.selectedItemPosition ?: 0) {
+            0 -> TrafficVisualizationViewModel.TimeRange.TODAY
+            1 -> TrafficVisualizationViewModel.TimeRange.WEEK
+            2 -> TrafficVisualizationViewModel.TimeRange.MONTH
+            else -> TrafficVisualizationViewModel.TimeRange.MONTH
+        }
+        viewModel.loadAdvancedAnalytics(timeRange)
     }
 
     private fun startLiveUpdates() {
@@ -464,6 +614,91 @@ class TrafficVisualizationFragment : Fragment() {
         }
 
         return String.format("%.2f %s", value, units[unitIndex])
+    }
+
+    private fun updateHourlyUsageChart(hourlyData: Map<Int, Long>) {
+        val hourlyUsageChart = fragmentView?.findViewById<BarChart>(R.id.hourlyUsageChart) ?: return
+
+        val entries = hourlyData.entries
+            .sortedBy { it.key }
+            .map { BarEntry(it.key.toFloat(), it.value.toFloat()) }
+
+        val dataSet = BarDataSet(entries, "Traffic").apply {
+            color = Color.BLUE
+            valueTextSize = 10f
+            setDrawValues(false)
+        }
+
+        val barData = BarData(dataSet)
+        barData.barWidth = 0.8f
+
+        hourlyUsageChart.apply {
+            data = barData
+            invalidate()
+        }
+    }
+
+    private fun updateDailyUsageChart(dailyData: Map<String, Long>) {
+        val dailyUsageChart = fragmentView?.findViewById<BarChart>(R.id.dailyUsageChart) ?: return
+
+        // Map day names to indices for consistent ordering
+        val dayOrder = arrayOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+        val dayIndices = dayOrder.withIndex().associate { it.value to it.index }
+
+        val entries = dailyData.entries
+            .sortedBy { dayIndices[it.key] ?: 7 }
+            .mapIndexed { index, entry ->
+                BarEntry(index.toFloat(), entry.value.toFloat())
+            }
+
+        val dataSet = BarDataSet(entries, "Traffic").apply {
+            color = Color.GREEN
+            valueTextSize = 10f
+            setDrawValues(false)
+        }
+
+        val barData = BarData(dataSet)
+        barData.barWidth = 0.8f
+
+        dailyUsageChart.apply {
+            data = barData
+            invalidate()
+        }
+    }
+
+    private fun updateTopAppsChart(topApps: List<Pair<String, Long>>) {
+        val topAppsChart = fragmentView?.findViewById<HorizontalBarChart>(R.id.topAppsChart) ?: return
+
+        val entries = topApps.mapIndexed { index, (appName, traffic) ->
+            BarEntry(index.toFloat(), traffic.toFloat())
+        }
+
+        val dataSet = BarDataSet(entries, "Traffic").apply {
+            colors = listOf(Color.MAGENTA, Color.CYAN, Color.YELLOW, Color.LTGRAY, Color.rgb(255, 165, 0))
+            valueTextSize = 10f
+            setDrawValues(true)
+            valueFormatter = object : ValueFormatter() {
+                override fun getFormattedValue(value: Float): String {
+                    return formatBytes(value.toLong())
+                }
+            }
+        }
+
+        val barData = BarData(dataSet)
+        barData.barWidth = 0.8f
+
+        topAppsChart.apply {
+            data = barData
+            axisLeft.valueFormatter = object : ValueFormatter() {
+                override fun getFormattedValue(value: Float): String {
+                    val appIndex = value.toInt()
+                    return if (appIndex >= 0 && appIndex < topApps.size) {
+                        topApps[appIndex].first.take(15) + if (topApps[appIndex].first.length > 15) "..." else ""
+                    } else ""
+                }
+            }
+            invalidate()
+        }
     }
 
 }

@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Traffic Monitor</string>
+
+    <!-- Navigation -->
+    <string name="navigation_drawer_open">Open navigation drawer</string>
+    <string name="navigation_drawer_close">Close navigation drawer</string>
+
+    <!-- Menu Items -->
+    <string name="menu_home">Apps</string>
+    <string name="menu_settings">Settings</string>
+    <string name="menu_vpn_toggle">Enable VPN</string>
+    <string name="menu_vpn_toggle_stop">Disable VPN</string>
+
+    <!-- Tabs -->
+    <string name="tab_permissions">Permissions</string>
+    <string name="tab_incoming_traffic">Incoming Traffic</string>
+    <string name="tab_outgoing_traffic">Outgoing Traffic</string>
+
+    <!-- App Detail -->
+    <string name="app_version">Version</string>
+    <string name="app_package">Package</string>
+
+    <!-- States -->
+    <string name="loading">Loading...</string>
+    <string name="no_apps_found">No apps found</string>
+    <string name="search_apps">Search apps...</string>
+    <string name="no_permissions">No permissions</string>
+    <string name="no_traffic_data">No traffic data available</string>
+    <string name="export_traffic">Export traffic</string>
+
+    <!-- Permissions -->
+    <string name="permission_granted">Granted</string>
+    <string name="permission_denied">Denied</string>
+
+    <!-- Traffic -->
+    <string name="traffic_wifi">WiFi</string>
+    <string name="traffic_mobile">Mobile</string>
+    <string name="traffic_incoming">Incoming</string>
+    <string name="traffic_outgoing">Outgoing</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_monitoring">Monitoring</string>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_about">About</string>
+
+    <!-- Monitoring -->
+    <string name="monitoring_title">Traffic Monitoring</string>
+    <string name="monitoring_description">Live Traffic Monitoring</string>
+    <string name="monitoring_start">Start Monitoring</string>
+    <string name="monitoring_stop">Stop Monitoring</string>
+    <string name="monitoring_active">Monitoring active</string>
+    <string name="monitoring_traffic">Monitoring traffic...</string>
+
+    <!-- Navigation -->
+    <string name="nav_header_desc">Navigation header</string>
+    <string name="nav_header_subtitle">Traffic Monitor</string>
+
+    <!-- Navigation Content Descriptions -->
+    <string name="nav_home_description">View and manage apps</string>
+    <string name="nav_blocking_description">Manage app blocking</string>
+    <string name="nav_visualization_description">View traffic visualization</string>
+    <string name="nav_settings_description">Open settings</string>
+    <string name="nav_vpn_toggle_description">Control VPN service</string>
+
+    <!-- App Detail -->
+    <string name="back">Back</string>
+    <string name="app_details">App Details</string>
+
+    <!-- Blocking -->
+    <string name="menu_blocking">Blocking</string>
+    <string name="blocking_title">App Blocking</string>
+    <string name="blocking_rules_title">Blocking Rules</string>
+
+    <!-- Permissions -->
+    <string name="permissions_title">Permissions</string>
+    <string name="permission_usage_stats">Usage Statistics</string>
+    <string name="permission_vpn">VPN Access</string>
+    <string name="permission_notification">Notifications</string>
+    <string name="tab_blocked">Blocked</string>
+    <string name="tab_whitelist">Whitelist</string>
+    <string name="no_blocked_apps">No blocked apps</string>
+    <string name="no_whitelisted_apps">No whitelisted apps</string>
+    <string name="no_rules">No rules available</string>
+    <string name="view_rules">Rules</string>
+    <string name="app_icon">App Icon</string>
+    <string name="block_app">Block app</string>
+    <string name="unblock_app">Unblock app</string>
+
+    <!-- Settings Monitoring -->
+    <string name="settings_auto_start_monitoring">Auto Start</string>
+    <string name="settings_auto_start_monitoring_desc">Automatically enable VPN on app start</string>
+    <string name="settings_aggregation_interval">Aggregation Interval (Seconds)</string>
+    <string name="settings_traffic_history_days">Traffic History (Days)</string>
+    <string name="settings_monitor_system_apps">Monitor System Apps</string>
+    <string name="settings_monitor_system_apps_desc">Also show system apps in traffic monitoring</string>
+    <string name="settings_notification_enabled">Enable Notifications</string>
+
+    <!-- Settings Notifications -->
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_notify_blocked_apps">Blocked Apps</string>
+    <string name="settings_notify_blocked_apps_desc">Notify when apps are blocked</string>
+    <string name="settings_notify_traffic_warnings">Traffic Warnings</string>
+    <string name="settings_notify_traffic_warnings_desc">Warnings for high data usage</string>
+    <string name="settings_traffic_warning_threshold">Warning Threshold (MB)</string>
+
+    <!-- Settings Privacy -->
+    <string name="settings_auto_delete_old_data">Auto Delete Old Data</string>
+    <string name="settings_delete_data_after_days">Delete After (Days)</string>
+    <string name="settings_anonymize_data">Anonymize Data</string>
+    <string name="settings_share_usage_stats">Share Usage Statistics</string>
+
+    <!-- Settings Export/Import -->
+    <string name="settings_export_import">Export/Import</string>
+    <string name="settings_auto_export_enabled">Auto Export</string>
+    <string name="settings_export_interval_days">Export Interval (Days)</string>
+    <string name="settings_export_data">Export Data</string>
+    <string name="settings_import_data">Import Data</string>
+    <string name="settings_clear_all_data">Clear All Data</string>
+
+    <!-- Visualization -->
+    <string name="menu_visualization">Visualization</string>
+    <string name="visualization_title">Traffic Visualization</string>
+    <string name="select_app">Select App</string>
+    <string name="select_time_range">Select Time Range</string>
+    <string name="refresh">Refresh</string>
+    <string name="traffic_over_time">Traffic Over Time</string>
+    <string name="network_type_comparison">Network Type Comparison</string>
+    <string name="network_type_overview">Network Type Overview</string>
+    <string name="time_range_today">Today</string>
+    <string name="time_range_week">Last Week</string>
+    <string name="time_range_month">Last Month</string>
+
+    <!-- Advanced Analytics -->
+    <string name="advanced_analytics">Advanced Analytics</string>
+    <string name="hourly_usage_pattern">Hourly Usage Pattern</string>
+    <string name="daily_usage_pattern">Daily Usage Pattern</string>
+    <string name="top_apps_by_traffic">Top Apps by Traffic</string>
+
+    <!-- Onboarding -->
+    <string name="next">Next</string>
+    <string name="skip">Skip</string>
+    <string name="start">Get Started</string>
+
+    <!-- Rule Dialogs -->
+    <string name="rule_start_time">Start Time</string>
+    <string name="rule_end_time">End Time</string>
+    <string name="rule_days_of_week">Days of Week</string>
+    <string name="rule_select_network_type">Select Network Type</string>
+    <string name="rule_block_wifi">Block WiFi</string>
+    <string name="rule_block_wifi_desc">App will be blocked when connected to WiFi</string>
+    <string name="rule_block_mobile">Block Mobile</string>
+    <string name="rule_block_mobile_desc">App will be blocked when connected to mobile data</string>
+
+    <!-- Days of Week -->
+    <string name="day_monday">Monday</string>
+    <string name="day_tuesday">Tuesday</string>
+    <string name="day_wednesday">Wednesday</string>
+    <string name="day_thursday">Thursday</string>
+    <string name="day_friday">Friday</string>
+    <string name="day_saturday">Saturday</string>
+    <string name="day_sunday">Sunday</string>
+
+    <!-- Permissions -->
+    <string name="permissions_required">Permissions Required</string>
+    <string name="permissions_description">The app requires the following permissions for full functionality:</string>
+
+    <!-- System Apps -->
+    <string name="system_app">SYSTEM</string>
+
+    <!-- Backup/Restore -->
+    <string name="settings_backup_blocking_rules">Backup Blocking Rules</string>
+    <string name="settings_restore_blocking_rules">Restore Blocking Rules</string>
+    <string name="backup_success">Backup created successfully</string>
+    <string name="backup_failed">Backup failed</string>
+    <string name="restore_success">Blocking rules restored successfully</string>
+    <string name="restore_failed">Failed to restore blocking rules</string>
+
+    <!-- VPN Widget -->
+    <string name="vpn_active">VPN Active</string>
+    <string name="vpn_inactive">VPN Inactive</string>
+    <string name="tap_to_start">Tap to Start</string>
+    <string name="tap_to_stop">Tap to Stop</string>
+    <string name="vpn_widget_icon">VPN Widget Icon</string>
+
+    <!-- Accessibility -->
+    <string name="skip_permissions">Skip permissions</string>
+    <string name="continue_with_permissions">Continue with permissions</string>
+    <string name="user_app">User app</string>
+    <string name="traffic_data">Traffic data</string>
+    <string name="version">Version</string>
+    <string name="tap_to_manage_blocking">Tap to manage blocking</string>
+    <string name="navigation_drawer_description">Navigation menu</string>
+    <string name="app_bar_description">App toolbar</string>
+</resources>

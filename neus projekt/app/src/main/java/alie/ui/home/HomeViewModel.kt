@@ -13,8 +13,11 @@ import kotlinx.coroutines.withContext
 import alie.data.database.TrafficDatabase
 import alie.data.model.AppInfo
 import alie.data.repository.TrafficRepository
+import alie.TrafficMonitorApplication
 
 class HomeViewModel(application: Application) : AndroidViewModel(application) {
+
+    private val trafficMonitorApp = application as TrafficMonitorApplication
 
     private val _apps = MutableLiveData<List<AppInfo>>()
     val apps: LiveData<List<AppInfo>> = _apps
@@ -93,10 +96,22 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
                 // Start observing traffic data for all apps
                 observeTrafficDataForApps(appList.map { it.packageName })
+
+                // Start observing live traffic updates from monitoring service
+                observeLiveTrafficUpdates()
             } catch (e: Exception) {
                 _apps.value = emptyList()
             } finally {
                 _isLoading.value = false
+            }
+        }
+    }
+
+    private fun observeLiveTrafficUpdates() {
+        viewModelScope.launch {
+            trafficMonitorApp.liveTrafficUpdates.collect { liveTraffic: Map<String, Pair<Long, Long>> ->
+                // Update the live traffic data
+                _appTrafficData.value = liveTraffic
             }
         }
     }

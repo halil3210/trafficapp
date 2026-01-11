@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">مراقب الحركة</string>
+    <string name="menu_home">التطبيقات</string>
+    <string name="loading">جارٍ التحميل...</string>
+    <string name="next">التالي</string>
+    <string name="skip">تخطي</string>
+    <string name="start">ابدأ</string>
+</resources>

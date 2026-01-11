@@ -9,6 +9,9 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import alie.MainActivity
 import alie.R
+import alie.data.preferences.AppPreferences
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 
 /**
  * Helper class for managing notifications
@@ -40,13 +43,13 @@ object NotificationHelper {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
-            // VPN Channel
+            // Monitoring Channel
             val vpnChannel = NotificationChannel(
                 CHANNEL_VPN,
-                "VPN Service",
+                "Traffic Monitoring",
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "VPN service status and monitoring"
+                description = "Traffic monitoring service status"
                 setShowBadge(false)
             }
             notificationManager.createNotificationChannel(vpnChannel)
@@ -90,12 +93,20 @@ object NotificationHelper {
     /**
      * Show notification for blocked app
      */
-    fun showBlockedAppNotification(
+    suspend fun showBlockedAppNotification(
         context: Context,
         packageName: String,
         appName: String,
         reason: String? = null
     ) {
+        // Check if notifications are enabled and blocked app notifications are enabled
+        val preferences = AppPreferences(context)
+        val notificationsEnabled = preferences.notificationEnabled.first()
+        val notifyBlockedApps = preferences.notifyBlockedApps.first()
+
+        if (!notificationsEnabled || !notifyBlockedApps) {
+            return
+        }
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         val intent = Intent(context, MainActivity::class.java).apply {
@@ -125,13 +136,21 @@ object NotificationHelper {
     /**
      * Show traffic warning notification
      */
-    fun showTrafficWarningNotification(
+    suspend fun showTrafficWarningNotification(
         context: Context,
         packageName: String,
         appName: String,
         trafficBytes: Long,
         threshold: Long
     ) {
+        // Check if notifications are enabled and traffic warnings are enabled
+        val preferences = AppPreferences(context)
+        val notificationsEnabled = preferences.notificationEnabled.first()
+        val notifyTrafficWarnings = preferences.notifyTrafficWarnings.first()
+
+        if (!notificationsEnabled || !notifyTrafficWarnings) {
+            return
+        }
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         val intent = Intent(context, MainActivity::class.java).apply {
@@ -200,9 +219,9 @@ object NotificationHelper {
     }
 
     /**
-     * Show VPN service notification (foreground service)
+     * Show monitoring service notification (foreground service)
      */
-    fun showVpnServiceNotification(
+    fun showMonitoringServiceNotification(
         context: Context,
         isRunning: Boolean,
         blockedPackets: Int = 0,
@@ -221,16 +240,15 @@ object NotificationHelper {
 
         val contentText = if (isRunning) {
             when {
-                blockedPackets > 0 -> "$blockedPackets Pakete blockiert, $monitoredApps Apps überwacht"
                 monitoredApps > 0 -> "$monitoredApps Apps werden überwacht"
                 else -> "Monitoring aktiv..."
             }
         } else {
-            "VPN Service gestoppt"
+            "Monitoring Service gestoppt"
         }
 
         return NotificationCompat.Builder(context, CHANNEL_VPN)
-            .setContentTitle("Traffic Monitor VPN")
+            .setContentTitle("Traffic Monitor")
             .setContentText(contentText)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentIntent(pendingIntent)

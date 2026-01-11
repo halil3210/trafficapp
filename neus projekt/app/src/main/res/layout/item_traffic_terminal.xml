@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/terminalLine"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="4dp"
+    android:textColor="#00ff00"
+    android:textSize="10sp"
+    android:fontFamily="monospace"
+    android:background="#000000"
+    android:minHeight="24dp"
+    android:gravity="center_vertical"
+    tools:text="12:34:56  HTTPS      443      192.168.1.1          1.2 MB     ACTIVE" />
+

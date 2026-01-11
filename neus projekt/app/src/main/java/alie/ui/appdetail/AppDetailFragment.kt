@@ -10,7 +10,9 @@ import android.widget.TextView
 import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
@@ -18,6 +20,7 @@ import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
 import alie.R
 import alie.data.model.AppInfo
+import android.util.Log
 import kotlinx.coroutines.launch
 
 class AppDetailFragment : Fragment() {
@@ -72,29 +75,48 @@ class AppDetailFragment : Fragment() {
 
         // Observe loading state
         viewLifecycleOwner.lifecycleScope.launch {
-            viewModel.isLoading.collect { isLoading ->
-                // Show/hide loading indicator if needed
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.isLoading.collect { isLoading ->
+                    // Show/hide loading indicator if needed
+                }
             }
         }
 
         // Observe errors
         viewLifecycleOwner.lifecycleScope.launch {
-            viewModel.error.collect { error ->
-                if (error != null) {
-                    // Show error message if needed
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.error.collect { error ->
+                    if (error != null) {
+                        // Show error message if needed
+                        Log.w("AppDetailFragment", "Error: $error")
+                    }
                 }
             }
         }
 
-        // Observe traffic statistics
+        // Observe traffic statistics (from database)
         viewModel.trafficStatistics.observe(viewLifecycleOwner) { statistics ->
-            updateTrafficStatistics(statistics)
+            // This is for historical data, not for live updates in header
+            // updateTrafficStatistics(statistics)
         }
 
-        // Observe live traffic statistics
+        // Observe live traffic statistics (from database, updated periodically)
         viewLifecycleOwner.lifecycleScope.launch {
-            viewModel.liveTrafficStatistics.collect { statistics ->
-                updateTrafficStatistics(statistics)
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.liveTrafficStatistics.collect { statistics ->
+                    // This is for historical data, not for live updates in header
+                    // updateTrafficStatistics(statistics)
+                }
+            }
+        }
+
+        // Observe live traffic data (real-time from monitoring service)
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.liveTrafficData.collect { (incoming, outgoing) ->
+                    Log.d("AppDetailFragment", "Live traffic update: incoming=$incoming, outgoing=$outgoing")
+                    updateLiveTraffic(incoming, outgoing)
+                }
             }
         }
     }
@@ -117,6 +139,34 @@ class AppDetailFragment : Fragment() {
         statistics?.let {
             // You can add UI elements to display total incoming/outgoing bytes here
             // For example, in a summary card or text view
+        }
+    }
+
+    private fun updateLiveTraffic(incomingBytes: Long, outgoingBytes: Long) {
+        val incomingText = fragmentView?.findViewById<TextView>(R.id.incomingTrafficText)
+        val outgoingText = fragmentView?.findViewById<TextView>(R.id.outgoingTrafficText)
+
+        incomingText?.text = formatBytes(incomingBytes)
+        outgoingText?.text = formatBytes(outgoingBytes)
+        
+        // Log for debugging - always log to see updates
+        Log.d("AppDetailFragment", "Updated live traffic for $packageName: incoming=${formatBytes(incomingBytes)} / outgoing=${formatBytes(outgoingBytes)}")
+    }
+
+    private fun formatBytes(bytes: Long): String {
+        val units = arrayOf("B", "KB", "MB", "GB", "TB")
+        var value = bytes.toDouble()
+        var unitIndex = 0
+
+        while (value >= 1024 && unitIndex < units.size - 1) {
+            value /= 1024
+            unitIndex++
+        }
+
+        return if (unitIndex == 0) {
+            String.format("%d %s", bytes.toInt(), units[unitIndex])
+        } else {
+            String.format("%.2f %s", value, units[unitIndex])
         }
     }
 
@@ -145,9 +195,10 @@ class AppDetailFragment : Fragment() {
 
             TabLayoutMediator(tabLayout, viewPager) { tab, position ->
                 tab.text = when (position) {
-                    0 -> getString(R.string.tab_permissions)
-                    1 -> getString(R.string.tab_incoming_traffic)
-                    2 -> getString(R.string.tab_outgoing_traffic)
+                    0 -> "Dashboard"
+                    1 -> getString(R.string.tab_permissions)
+                    2 -> getString(R.string.tab_incoming_traffic)
+                    3 -> getString(R.string.tab_outgoing_traffic)
                     else -> ""
                 }
             }.attach()
@@ -159,13 +210,14 @@ class AppDetailFragment : Fragment() {
         private val packageName: String
     ) : FragmentStateAdapter(fragment) {
 
-        override fun getItemCount(): Int = 3
+        override fun getItemCount(): Int = 4
 
         override fun createFragment(position: Int): Fragment {
             return when (position) {
-                0 -> PermissionsFragment.newInstance(packageName)
-                1 -> IncomingTrafficFragment.newInstance(packageName)
-                2 -> OutgoingTrafficFragment.newInstance(packageName)
+                0 -> AppDashboardFragment.newInstance(packageName)
+                1 -> PermissionsFragment.newInstance(packageName)
+                2 -> IncomingTrafficFragment.newInstance(packageName)
+                3 -> OutgoingTrafficFragment.newInstance(packageName)
                 else -> throw IllegalArgumentException("Invalid position")
             }
         }

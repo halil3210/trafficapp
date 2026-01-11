@@ -19,12 +19,12 @@
             android:text="@string/settings_monitoring"
             android:textSize="20sp"
             android:textStyle="bold"
-            android:textColor="?attr/colorPrimary"
+            android:textColor="?android:attr/colorPrimary"
             android:paddingTop="16dp"
             android:paddingBottom="8dp" />
 
         <!-- Auto Start Monitoring -->
-        <com.google.android.material.card.MaterialCardView
+        <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
@@ -49,14 +49,14 @@
                         android:layout_height="wrap_content"
                         android:text="@string/settings_auto_start_monitoring"
                         android:textSize="16sp"
-                        android:textColor="?attr/colorOnSurface" />
+                        android:textColor="#333333" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/settings_auto_start_monitoring_desc"
                         android:textSize="12sp"
-                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textColor="#666666"
                         android:layout_marginTop="4dp" />
                 </LinearLayout>
 
@@ -65,10 +65,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content" />
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </androidx.cardview.widget.CardView>
 
         <!-- Aggregation Interval -->
-        <com.google.android.material.card.MaterialCardView
+        <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
@@ -86,7 +86,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/settings_aggregation_interval"
                     android:textSize="16sp"
-                    android:textColor="?attr/colorOnSurface" />
+                    android:textColor="#333333" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -107,16 +107,16 @@
                         android:layout_height="wrap_content"
                         android:text="5"
                         android:textSize="16sp"
-                        android:textColor="?attr/colorPrimary"
+                        android:textColor="?android:attr/colorPrimary"
                         android:layout_marginStart="16dp"
                         android:minWidth="32dp"
                         android:gravity="center" />
                 </LinearLayout>
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </androidx.cardview.widget.CardView>
 
         <!-- Traffic History Days -->
-        <com.google.android.material.card.MaterialCardView
+        <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
@@ -134,7 +134,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/settings_traffic_history_days"
                     android:textSize="16sp"
-                    android:textColor="?attr/colorOnSurface" />
+                    android:textColor="#333333" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -155,16 +155,16 @@
                         android:layout_height="wrap_content"
                         android:text="30"
                         android:textSize="16sp"
-                        android:textColor="?attr/colorPrimary"
+                        android:textColor="?android:attr/colorPrimary"
                         android:layout_marginStart="16dp"
                         android:minWidth="48dp"
                         android:gravity="center" />
                 </LinearLayout>
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </androidx.cardview.widget.CardView>
 
         <!-- Monitor System Apps -->
-        <com.google.android.material.card.MaterialCardView
+        <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
@@ -189,14 +189,14 @@
                         android:layout_height="wrap_content"
                         android:text="@string/settings_monitor_system_apps"
                         android:textSize="16sp"
-                        android:textColor="?attr/colorOnSurface" />
+                        android:textColor="#333333" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/settings_monitor_system_apps_desc"
                         android:textSize="12sp"
-                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textColor="#666666"
                         android:layout_marginTop="4dp" />
                 </LinearLayout>
 
@@ -205,10 +205,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content" />
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </androidx.cardview.widget.CardView>
 
         <!-- Notification Enabled -->
-        <com.google.android.material.card.MaterialCardView
+        <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
@@ -233,7 +233,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/settings_notification_enabled"
                         android:textSize="16sp"
-                        android:textColor="?attr/colorOnSurface" />
+                        android:textColor="#333333" />
                 </LinearLayout>
 
                 <Switch
@@ -241,7 +241,156 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content" />
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </androidx.cardview.widget.CardView>
+
+        <!-- Notifications Section -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/settings_notifications"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:textColor="?android:attr/colorPrimary"
+            android:paddingTop="16dp"
+            android:paddingBottom="8dp" />
+
+        <!-- Notify Blocked Apps -->
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            app:cardCornerRadius="8dp"
+            app:cardElevation="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:padding="16dp"
+                android:gravity="center_vertical">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settings_notify_blocked_apps"
+                        android:textSize="16sp"
+                        android:textColor="#333333" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settings_notify_blocked_apps_desc"
+                        android:textSize="12sp"
+                        android:textColor="#666666"
+                        android:layout_marginTop="4dp" />
+
+                </LinearLayout>
+
+                <Switch
+                    android:id="@+id/switchNotifyBlockedApps"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- Notify Traffic Warnings -->
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            app:cardCornerRadius="8dp"
+            app:cardElevation="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:padding="16dp"
+                android:gravity="center_vertical">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settings_notify_traffic_warnings"
+                        android:textSize="16sp"
+                        android:textColor="#333333" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settings_notify_traffic_warnings_desc"
+                        android:textSize="12sp"
+                        android:textColor="#666666"
+                        android:layout_marginTop="4dp" />
+
+                </LinearLayout>
+
+                <Switch
+                    android:id="@+id/switchNotifyTrafficWarnings"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- Traffic Warning Threshold -->
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            app:cardCornerRadius="8dp"
+            app:cardElevation="2dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_traffic_warning_threshold"
+                    android:textSize="16sp"
+                    android:textColor="?attr/colorOnSurface"
+                    android:layout_marginBottom="8dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <SeekBar
+                        android:id="@+id/seekBarTrafficWarningThreshold"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1" />
+
+                    <TextView
+                        android:id="@+id/textTrafficWarningThresholdValue"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="100 MB"
+                        android:textSize="16sp"
+                        android:textColor="?android:attr/colorPrimary"
+                        android:layout_marginStart="16dp"
+                        android:minWidth="80dp"
+                        android:gravity="center" />
+                </LinearLayout>
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
 
         <!-- Privacy Section -->
         <TextView
@@ -250,12 +399,12 @@
             android:text="@string/settings_privacy"
             android:textSize="20sp"
             android:textStyle="bold"
-            android:textColor="?attr/colorPrimary"
+            android:textColor="?android:attr/colorPrimary"
             android:paddingTop="16dp"
             android:paddingBottom="8dp" />
 
         <!-- Auto Delete Old Data -->
-        <com.google.android.material.card.MaterialCardView
+        <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
@@ -280,7 +429,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/settings_auto_delete_old_data"
                         android:textSize="16sp"
-                        android:textColor="?attr/colorOnSurface" />
+                        android:textColor="#333333" />
                 </LinearLayout>
 
                 <Switch
@@ -288,10 +437,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content" />
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </androidx.cardview.widget.CardView>
 
         <!-- Delete Data After Days -->
-        <com.google.android.material.card.MaterialCardView
+        <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
@@ -309,7 +458,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/settings_delete_data_after_days"
                     android:textSize="16sp"
-                    android:textColor="?attr/colorOnSurface" />
+                    android:textColor="#333333" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -330,16 +479,16 @@
                         android:layout_height="wrap_content"
                         android:text="90"
                         android:textSize="16sp"
-                        android:textColor="?attr/colorPrimary"
+                        android:textColor="?android:attr/colorPrimary"
                         android:layout_marginStart="16dp"
                         android:minWidth="48dp"
                         android:gravity="center" />
                 </LinearLayout>
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </androidx.cardview.widget.CardView>
 
         <!-- Anonymize Data -->
-        <com.google.android.material.card.MaterialCardView
+        <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
@@ -364,7 +513,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/settings_anonymize_data"
                         android:textSize="16sp"
-                        android:textColor="?attr/colorOnSurface" />
+                        android:textColor="#333333" />
                 </LinearLayout>
 
                 <Switch
@@ -372,10 +521,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content" />
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </androidx.cardview.widget.CardView>
 
         <!-- Share Usage Stats -->
-        <com.google.android.material.card.MaterialCardView
+        <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
@@ -400,7 +549,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/settings_share_usage_stats"
                         android:textSize="16sp"
-                        android:textColor="?attr/colorOnSurface" />
+                        android:textColor="#333333" />
                 </LinearLayout>
 
                 <Switch
@@ -408,7 +557,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content" />
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </androidx.cardview.widget.CardView>
 
         <!-- Export/Import Section -->
         <TextView
@@ -417,12 +566,12 @@
             android:text="@string/settings_export_import"
             android:textSize="20sp"
             android:textStyle="bold"
-            android:textColor="?attr/colorPrimary"
+            android:textColor="?android:attr/colorPrimary"
             android:paddingTop="16dp"
             android:paddingBottom="8dp" />
 
         <!-- Auto Export Enabled -->
-        <com.google.android.material.card.MaterialCardView
+        <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
@@ -447,7 +596,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/settings_auto_export_enabled"
                         android:textSize="16sp"
-                        android:textColor="?attr/colorOnSurface" />
+                        android:textColor="#333333" />
                 </LinearLayout>
 
                 <Switch
@@ -455,10 +604,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content" />
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </androidx.cardview.widget.CardView>
 
         <!-- Export Interval Days -->
-        <com.google.android.material.card.MaterialCardView
+        <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
@@ -476,7 +625,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/settings_export_interval_days"
                     android:textSize="16sp"
-                    android:textColor="?attr/colorOnSurface" />
+                    android:textColor="#333333" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -497,13 +646,13 @@
                         android:layout_height="wrap_content"
                         android:text="7"
                         android:textSize="16sp"
-                        android:textColor="?attr/colorPrimary"
+                        android:textColor="?android:attr/colorPrimary"
                         android:layout_marginStart="16dp"
                         android:minWidth="32dp"
                         android:gravity="center" />
                 </LinearLayout>
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </androidx.cardview.widget.CardView>
 
         <!-- Export Button -->
         <Button
@@ -521,6 +670,40 @@
             android:text="@string/settings_import_data"
             android:layout_marginBottom="8dp"
             style="@style/Widget.Material3.Button.OutlinedButton" />
+
+        <!-- Backup Blocking Rules Button -->
+        <Button
+            android:id="@+id/buttonBackupBlockingRules"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/settings_backup_blocking_rules"
+            android:layout_marginBottom="8dp"
+            style="@style/Widget.Material3.Button.TonalButton" />
+
+        <!-- Restore Blocking Rules Button -->
+        <Button
+            android:id="@+id/buttonRestoreBlockingRules"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/settings_restore_blocking_rules"
+            android:layout_marginBottom="16dp"
+            style="@style/Widget.Material3.Button.OutlinedButton" />
+
+        <!-- Status Message -->
+        <TextView
+            android:id="@+id/settingsStatusText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="16dp"
+            android:padding="12dp"
+            android:background="@drawable/settings_status_background"
+            android:textColor="@android:color/white"
+            android:textSize="14sp"
+            android:gravity="center"
+            android:visibility="gone"
+            tools:text="✓ Daten erfolgreich exportiert"
+            tools:visibility="visible" />
 
         <!-- Clear All Data Button -->
         <Button

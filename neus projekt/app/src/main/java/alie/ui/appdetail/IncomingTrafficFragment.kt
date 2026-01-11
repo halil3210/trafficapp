@@ -21,6 +21,7 @@ import alie.data.database.TrafficDatabase
 import alie.data.export.DataExporter
 import alie.data.repository.TrafficRepository
 import alie.ui.appdetail.adapter.TrafficAdapter
+import alie.ui.appdetail.adapter.TerminalTrafficAdapter
 import alie.utils.NetworkStatsHelper
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
@@ -29,7 +30,7 @@ import kotlinx.coroutines.Dispatchers
 
 class IncomingTrafficFragment : Fragment() {
 
-    private lateinit var adapter: TrafficAdapter
+    private lateinit var adapter: TerminalTrafficAdapter
     private lateinit var packageName: String
     private lateinit var viewModel: TrafficViewModel
     private var fragmentView: View? = null
@@ -63,7 +64,7 @@ class IncomingTrafficFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        val view = inflater.inflate(R.layout.fragment_traffic, container, false)
+        val view = inflater.inflate(R.layout.fragment_traffic_terminal, container, false)
         fragmentView = view
         return view
     }
@@ -113,9 +114,7 @@ class IncomingTrafficFragment : Fragment() {
     }
 
     private fun setupRecyclerView() {
-        adapter = TrafficAdapter { trafficItem ->
-            showTrafficDetails(trafficItem)
-        }
+        adapter = TerminalTrafficAdapter()
         val recyclerView = fragmentView?.findViewById<RecyclerView>(R.id.recyclerView)
         recyclerView?.apply {
             layoutManager = LinearLayoutManager(requireContext())
@@ -123,7 +122,9 @@ class IncomingTrafficFragment : Fragment() {
         }
     }
     
+    @Suppress("UNUSED_PARAMETER")
     private fun showTrafficDetails(trafficItem: TrafficItem) {
+        // Terminal view doesn't show details dialog
         val bytes = trafficItem.bytes
         val formattedBytes = formatBytes(bytes)
         val dateFormat = java.text.SimpleDateFormat("dd.MM.yyyy HH:mm:ss", java.util.Locale.getDefault())
@@ -193,22 +194,25 @@ class IncomingTrafficFragment : Fragment() {
                     val emptyState = fragmentView?.findViewById<TextView>(R.id.emptyState)
                     emptyState?.visibility = View.GONE
                     
-                    // Convert TrafficRecord to TrafficItem for adapter
-                    val trafficItems = records.map { record ->
-                        alie.ui.appdetail.TrafficItem(
-                            networkType = record.networkType,
-                            networkName = record.networkName,
-                            protocolType = record.protocolType,
-                            port = record.port,
-                            destinationIp = record.destinationIp,
-                            destinationCountry = record.destinationCountry,
-                            explanation = record.explanation,
-                            relatedPermissions = record.relatedPermissions,
-                            bytes = record.bytesReceived,
-                            timestamp = record.timestamp,
-                            direction = alie.ui.appdetail.TrafficDirection.INCOMING
-                        )
-                    }
+                    // Convert TrafficRecord to TrafficItem for terminal adapter
+                    // Sort by timestamp (newest first) for terminal-like display
+                    val trafficItems = records
+                        .sortedByDescending { it.timestamp }
+                        .map { record ->
+                            alie.ui.appdetail.TrafficItem(
+                                networkType = record.networkType,
+                                networkName = record.networkName,
+                                protocolType = record.protocolType,
+                                port = record.port,
+                                destinationIp = record.destinationIp,
+                                destinationCountry = record.destinationCountry,
+                                explanation = record.explanation,
+                                relatedPermissions = record.relatedPermissions,
+                                bytes = record.bytesReceived,
+                                timestamp = record.timestamp,
+                                direction = alie.ui.appdetail.TrafficDirection.INCOMING
+                            )
+                        }
                     adapter.submitList(trafficItems)
                 }
             }

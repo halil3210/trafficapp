@@ -46,12 +46,12 @@ class PermissionItemAdapter(
 
             // Set icon based on permission type
             val iconRes = when (item.permission) {
-                PermissionHelper.RequiredPermission.PACKAGE_USAGE_STATS -> 
+                PermissionHelper.RequiredPermission.PACKAGE_USAGE_STATS ->
                     android.R.drawable.ic_menu_manage
-                PermissionHelper.RequiredPermission.VPN -> 
-                    android.R.drawable.ic_menu_upload
-                PermissionHelper.RequiredPermission.NOTIFICATION -> 
+                PermissionHelper.RequiredPermission.NOTIFICATION ->
                     android.R.drawable.ic_dialog_info
+                PermissionHelper.RequiredPermission.LOCATION ->
+                    android.R.drawable.ic_menu_mylocation
             }
             icon.setImageResource(iconRes)
 

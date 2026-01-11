@@ -35,13 +35,14 @@ class PermissionRequestFragment : Fragment() {
         checkPermissionsAndUpdateUI()
     }
 
-    private val vpnPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { result ->
+
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
         checkPermissionsAndUpdateUI()
     }
 
-    private val notificationPermissionLauncher = registerForActivityResult(
+    private val locationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { isGranted ->
         checkPermissionsAndUpdateUI()
@@ -73,6 +74,9 @@ class PermissionRequestFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        // Clear adapter reference to prevent memory leaks
+        val recyclerView = fragmentView?.findViewById<RecyclerView>(R.id.permissionsRecyclerView)
+        recyclerView?.adapter = null
         fragmentView = null
     }
 
@@ -92,27 +96,18 @@ class PermissionRequestFragment : Fragment() {
     }
 
     private fun setupButtons() {
-        val skipButton = fragmentView?.findViewById<Button>(R.id.skipButton)
-        skipButton?.setOnClickListener {
-            // Navigate to home or close
-            requireActivity().onBackPressed()
-        }
-
         val continueButton = fragmentView?.findViewById<Button>(R.id.continueButton)
         continueButton?.setOnClickListener {
             // Check if critical permissions are granted
             if (PermissionHelper.hasAllCriticalPermissions(requireContext())) {
                 requireActivity().onBackPressed()
             } else {
-                // Show message that critical permissions are still missing
-                android.widget.Toast.makeText(
-                    requireContext(),
-                    "Bitte gewähren Sie mindestens die Nutzungsstatistiken-Berechtigung",
-                    android.widget.Toast.LENGTH_LONG
-                ).show()
+                // Show proper error state in UI instead of Toast
+                updatePermissionErrorState("Bitte gewähren Sie mindestens die Nutzungsstatistiken-Berechtigung")
             }
         }
     }
+
 
     private fun checkPermissionsAndUpdateUI() {
         val permissions = PermissionHelper.checkAllPermissions(requireContext())
@@ -133,22 +128,31 @@ class PermissionRequestFragment : Fragment() {
         continueButton?.isEnabled = allGranted || PermissionHelper.hasAllCriticalPermissions(requireContext())
     }
 
+    private fun updatePermissionErrorState(errorMessage: String) {
+        fragmentView?.let { view ->
+            val errorTextView = view.findViewById<TextView>(R.id.permissionErrorText)
+            errorTextView?.apply {
+                text = errorMessage
+                visibility = View.VISIBLE
+                // Auto-hide after 5 seconds
+                postDelayed({ visibility = View.GONE }, 5000)
+            }
+        }
+    }
+
     private fun requestPermission(permission: PermissionHelper.RequiredPermission) {
         when (permission) {
             PermissionHelper.RequiredPermission.PACKAGE_USAGE_STATS -> {
                 val intent = PermissionHelper.getUsageStatsSettingsIntent()
                 usageStatsLauncher.launch(intent)
             }
-            PermissionHelper.RequiredPermission.VPN -> {
-                val intent = PermissionHelper.getVpnSettingsIntent(requireContext())
-                if (intent != null) {
-                    vpnPermissionLauncher.launch(intent)
-                }
-            }
             PermissionHelper.RequiredPermission.NOTIFICATION -> {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
                 }
+            }
+            PermissionHelper.RequiredPermission.LOCATION -> {
+                locationPermissionLauncher.launch(android.Manifest.permission.ACCESS_FINE_LOCATION)
             }
         }
     }

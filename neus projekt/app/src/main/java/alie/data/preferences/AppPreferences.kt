@@ -29,6 +29,9 @@ class AppPreferences(private val context: Context) {
         private val KEY_LAST_EXPORT_TIME = longPreferencesKey("last_export_time")
         private val KEY_AUTO_EXPORT_ENABLED = booleanPreferencesKey("auto_export_enabled")
         private val KEY_EXPORT_INTERVAL_DAYS = intPreferencesKey("export_interval_days")
+
+        // Onboarding preferences
+        private val KEY_ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
     }
 
     // Monitoring preferences
@@ -79,6 +82,63 @@ class AppPreferences(private val context: Context) {
     suspend fun setNotificationEnabled(value: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[KEY_NOTIFICATION_ENABLED] = value
+        }
+    }
+
+    // Custom notification settings
+    private val KEY_NOTIFY_BLOCKED_APPS = booleanPreferencesKey("notify_blocked_apps")
+    private val KEY_NOTIFY_TRAFFIC_WARNINGS = booleanPreferencesKey("notify_traffic_warnings")
+    private val KEY_NOTIFY_VPN_STATUS = booleanPreferencesKey("notify_vpn_status")
+    private val KEY_NOTIFY_HIGH_TRAFFIC = booleanPreferencesKey("notify_high_traffic")
+    private val KEY_TRAFFIC_WARNING_THRESHOLD = longPreferencesKey("traffic_warning_threshold")
+
+    val notifyBlockedApps: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[KEY_NOTIFY_BLOCKED_APPS] ?: true
+    }
+
+    val notifyTrafficWarnings: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[KEY_NOTIFY_TRAFFIC_WARNINGS] ?: true
+    }
+
+    val notifyVpnStatus: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[KEY_NOTIFY_VPN_STATUS] ?: false
+    }
+
+    val notifyHighTraffic: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[KEY_NOTIFY_HIGH_TRAFFIC] ?: true
+    }
+
+    val trafficWarningThreshold: Flow<Long> = context.dataStore.data.map { preferences ->
+        preferences[KEY_TRAFFIC_WARNING_THRESHOLD] ?: (100 * 1024 * 1024L) // 100 MB default
+    }
+
+    suspend fun setNotifyBlockedApps(value: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[KEY_NOTIFY_BLOCKED_APPS] = value
+        }
+    }
+
+    suspend fun setNotifyTrafficWarnings(value: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[KEY_NOTIFY_TRAFFIC_WARNINGS] = value
+        }
+    }
+
+    suspend fun setNotifyVpnStatus(value: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[KEY_NOTIFY_VPN_STATUS] = value
+        }
+    }
+
+    suspend fun setNotifyHighTraffic(value: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[KEY_NOTIFY_HIGH_TRAFFIC] = value
+        }
+    }
+
+    suspend fun setTrafficWarningThreshold(bytes: Long) {
+        context.dataStore.edit { preferences ->
+            preferences[KEY_TRAFFIC_WARNING_THRESHOLD] = bytes
         }
     }
 
@@ -151,6 +211,17 @@ class AppPreferences(private val context: Context) {
     suspend fun setExportIntervalDays(days: Int) {
         context.dataStore.edit { preferences ->
             preferences[KEY_EXPORT_INTERVAL_DAYS] = days
+        }
+    }
+
+    // Onboarding preferences
+    val onboardingCompleted: Flow<Boolean> = context.dataStore.data.map { preferences ->
+        preferences[KEY_ONBOARDING_COMPLETED] ?: false
+    }
+
+    suspend fun setOnboardingCompleted(value: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[KEY_ONBOARDING_COMPLETED] = value
         }
     }
 }

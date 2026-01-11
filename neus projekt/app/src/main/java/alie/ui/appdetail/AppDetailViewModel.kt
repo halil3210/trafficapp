@@ -8,11 +8,14 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import alie.TrafficMonitorApplication
 import alie.data.model.AppInfo
 import alie.data.model.TrafficRecord
 import alie.data.model.TrafficStatistics
 import alie.data.repository.TrafficRepository
 import alie.utils.NetworkStatsHelper
+import alie.utils.NetworkDetectionUtils
+import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,6 +47,11 @@ class AppDetailViewModel(
     // Live traffic statistics flow
     private val _liveTrafficStatistics = MutableStateFlow<TrafficStatistics?>(null)
     val liveTrafficStatistics: StateFlow<TrafficStatistics?> = _liveTrafficStatistics.asStateFlow()
+
+    // Live traffic data (incoming/outgoing bytes from monitoring service)
+    // Keep last known values instead of resetting to zero
+    private val _liveTrafficData = MutableStateFlow<Pair<Long, Long>>(Pair(0L, 0L))
+    val liveTrafficData: StateFlow<Pair<Long, Long>> = _liveTrafficData.asStateFlow()
 
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
@@ -80,7 +88,34 @@ class AppDetailViewModel(
      */
     private fun startLiveTrafficUpdates() {
         viewModelScope.launch {
-            // Update statistics every 5 seconds
+            try {
+                // Collect live traffic updates from monitoring service
+                val app = getApplication<TrafficMonitorApplication>()
+                Log.d("AppDetailViewModel", "Starting live traffic updates for $packageName")
+                
+                // Get initial value from replay cache if available
+                app.liveTrafficUpdates.replayCache.lastOrNull()?.let { initialMap ->
+                    initialMap[packageName]?.let { traffic ->
+                        Log.d("AppDetailViewModel", "Initial traffic for $packageName: incoming=${traffic.first}, outgoing=${traffic.second}")
+                        _liveTrafficData.value = traffic
+                    }
+                }
+                
+                app.liveTrafficUpdates.collect { trafficMap ->
+                    val traffic = trafficMap[packageName]
+                    // Always update, even if null (means 0 traffic or app not monitored yet)
+                    val finalTraffic = traffic ?: Pair(0L, 0L)
+                    Log.d("AppDetailViewModel", "Received traffic for $packageName: incoming=${finalTraffic.first}, outgoing=${finalTraffic.second}")
+                    _liveTrafficData.value = finalTraffic
+                }
+            } catch (e: Exception) {
+                Log.e("AppDetailViewModel", "Error collecting live traffic updates", e)
+                _error.value = "Fehler beim Empfangen von Live-Traffic-Updates: ${e.message}"
+            }
+        }
+        
+        viewModelScope.launch {
+            // Update statistics from database every 5 seconds
             while (true) {
                 kotlinx.coroutines.delay(5000)
                 loadTrafficStatisticsFromDatabase()
@@ -348,29 +383,13 @@ class AppDetailViewModel(
     }
     
     /**
-     * Get network name (WLAN SSID or Mobile Network Name)
+     * Get network name using advanced NetworkDetectionUtils
      */
-    private fun getNetworkName(): String? {
+    private suspend fun getNetworkName(): String? {
         return try {
-            val connectivityManager = getApplication<Application>().getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager
-            val network = connectivityManager?.activeNetwork ?: return null
-            val capabilities = network?.let { connectivityManager.getNetworkCapabilities(it) } ?: return null
-            
-            when {
-                capabilities.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) -> {
-                    val wifiManager = getApplication<Application>().getSystemService(android.content.Context.WIFI_SERVICE) as? android.net.wifi.WifiManager
-                    val wifiInfo = wifiManager?.connectionInfo
-                    val ssid = wifiInfo?.ssid
-                    ssid?.removeSurrounding("\"") ?: "Unbekanntes WLAN"
-                }
-                capabilities.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR) -> {
-                    val telephonyManager = getApplication<Application>().getSystemService(android.content.Context.TELEPHONY_SERVICE) as? android.telephony.TelephonyManager
-                    telephonyManager?.networkOperatorName ?: "Mobiles Netzwerk"
-                }
-                else -> null
-            }
+            NetworkDetectionUtils.getNetworkName(getApplication())
         } catch (e: Exception) {
-            null
+            "Unbekanntes Netzwerk"
         }
     }
 

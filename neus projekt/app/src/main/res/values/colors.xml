@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Legacy Colors (for compatibility) -->
     <color name="purple_200">#FFBB86FC</color>
     <color name="purple_500">#FF6200EE</color>
     <color name="purple_700">#FF3700B3</color>
@@ -7,7 +8,67 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <!-- Material 3 Surface Colors -->
+
+    <!-- Modern Material 3 Color Palette -->
+    <!-- Primary Colors -->
+    <color name="primary">#FF6750A4</color>
+    <color name="on_primary">#FFFFFFFF</color>
+    <color name="primary_container">#FFEADDFF</color>
+    <color name="on_primary_container">#FF21005D</color>
+    <color name="primary_dark">#FF4F378B</color>
+
+    <!-- Secondary Colors -->
+    <color name="secondary">#FF625B71</color>
+    <color name="on_secondary">#FFFFFFFF</color>
+    <color name="secondary_container">#FFE8DEF8</color>
+    <color name="on_secondary_container">#FF1D192B</color>
+
+    <!-- Tertiary Colors -->
+    <color name="tertiary">#FF7D5260</color>
+    <color name="on_tertiary">#FFFFFFFF</color>
+    <color name="tertiary_container">#FFFFD8E4</color>
+    <color name="on_tertiary_container">#FF31111D</color>
+
+    <!-- Surface Colors -->
+    <color name="surface">#FFFEF7FF</color>
+    <color name="on_surface">#FF1D1B20</color>
+    <color name="surface_variant">#FFE7E0EC</color>
+    <color name="on_surface_variant">#FF49454F</color>
+
+    <!-- Error Colors -->
+    <color name="error">#FFBA1A1A</color>
+    <color name="on_error">#FFFFFFFF</color>
+    <color name="error_container">#FFFFDAD6</color>
+    <color name="on_error_container">#FF410002</color>
+
+    <!-- Outline Colors -->
+    <color name="outline">#FF79747E</color>
+    <color name="outline_variant">#FFCAC4D0</color>
+
+    <!-- Background Colors -->
+    <color name="background">#FFFEF7FF</color>
+    <color name="on_background">#FF1D1B20</color>
+
+    <!-- Legacy Grey Colors -->
     <color name="grey_200">#FFE0E0E0</color>
     <color name="grey_700">#FF616161</color>
+
+    <!-- High Contrast Colors -->
+    <color name="high_contrast_primary">#FF000000</color>
+    <color name="high_contrast_on_primary">#FFFFFFFF</color>
+    <color name="high_contrast_surface">#FFFFFFFF</color>
+    <color name="high_contrast_on_surface">#FF000000</color>
+    <color name="high_contrast_background">#FFFFFFFF</color>
+    <color name="high_contrast_error">#FFFF0000</color>
+    <color name="high_contrast_on_error">#FFFFFFFF</color>
+
+    <!-- Gradient Colors for Modern Look -->
+    <color name="gradient_start">#FF6750A4</color>
+    <color name="gradient_end">#FF9C4DBF</color>
+    <color name="card_background">#FFFFFFFF</color>
+    <color name="card_shadow">#1F000000</color>
+
+    <!-- Alpha Colors -->
+    <color name="white_alpha_30">#4DFFFFFF</color>
+    <color name="black_alpha_10">#1A000000</color>
 </resources>

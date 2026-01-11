@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import alie.data.model.TrafficRecord
 import alie.data.repository.TrafficRepository
 import alie.utils.NetworkStatsHelper
+import alie.utils.NetworkDetectionUtils
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -128,27 +129,11 @@ class TrafficViewModel(
         }
     }
     
-    private fun getNetworkName(): String? {
+    private suspend fun getNetworkName(): String? {
         return try {
-            val connectivityManager = getApplication<android.app.Application>().getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager
-            val network = connectivityManager?.activeNetwork ?: return null
-            val capabilities = network?.let { connectivityManager.getNetworkCapabilities(it) } ?: return null
-            
-            when {
-                capabilities.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) -> {
-                    val wifiManager = getApplication<android.app.Application>().getSystemService(android.content.Context.WIFI_SERVICE) as? android.net.wifi.WifiManager
-                    val wifiInfo = wifiManager?.connectionInfo
-                    val ssid = wifiInfo?.ssid
-                    ssid?.removeSurrounding("\"") ?: "Unbekanntes WLAN"
-                }
-                capabilities.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR) -> {
-                    val telephonyManager = getApplication<android.app.Application>().getSystemService(android.content.Context.TELEPHONY_SERVICE) as? android.telephony.TelephonyManager
-                    telephonyManager?.networkOperatorName ?: "Mobiles Netzwerk"
-                }
-                else -> null
-            }
+            NetworkDetectionUtils.getNetworkName(getApplication())
         } catch (e: Exception) {
-            null
+            "Unbekanntes Netzwerk"
         }
     }
 }

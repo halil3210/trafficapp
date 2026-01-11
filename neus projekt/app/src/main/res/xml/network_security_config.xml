@@ -1,7 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
+    <!-- Base config: Block all cleartext traffic -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system"/>
+            <certificates src="user"/>
+        </trust-anchors>
+    </base-config>
+
+    <!-- Debug config: Allow cleartext for development -->
+    <debug-overrides>
+        <trust-anchors>
+            <certificates src="system"/>
+            <certificates src="user"/>
+        </trust-anchors>
+    </debug-overrides>
+
+    <!-- Domain specific config for development -->
     <domain-config cleartextTrafficPermitted="true">
+        <!-- Android Emulator -->
         <domain includeSubdomains="true">10.0.2.2</domain>
+        <!-- Localhost for development -->
         <domain includeSubdomains="true">localhost</domain>
+        <!-- IP ranges for local development -->
+        <domain includeSubdomains="false">192.168.0.0/16</domain>
+        <domain includeSubdomains="false">172.16.0.0/12</domain>
+        <domain includeSubdomains="false">10.0.0.0/8</domain>
     </domain-config>
 </network-security-config>

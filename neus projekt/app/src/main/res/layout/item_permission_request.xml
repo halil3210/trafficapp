@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="12dp"
+    android:layout_marginBottom="4dp"
     app:cardCornerRadius="8dp"
     app:cardElevation="2dp">
 
@@ -12,17 +12,17 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:padding="16dp"
+        android:padding="8dp"
         android:gravity="center_vertical">
 
         <!-- Icon -->
         <ImageView
             android:id="@+id/permissionIcon"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
             android:src="@android:drawable/ic_menu_info_details"
             android:contentDescription="Permission Icon"
-            android:layout_marginEnd="16dp" />
+            android:layout_marginEnd="12dp" />
 
         <!-- Text Content -->
         <LinearLayout
@@ -36,27 +36,27 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Nutzungsstatistiken"
-                android:textSize="16sp"
+                android:textSize="14sp"
                 android:textStyle="bold"
-                android:textColor="?attr/colorOnSurface" />
+                android:textColor="#333333" />
 
             <TextView
                 android:id="@+id/permissionDescription"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Beschreibung der Berechtigung"
-                android:textSize="12sp"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                android:layout_marginTop="4dp" />
+                android:textSize="10sp"
+                android:textColor="#666666"
+                android:layout_marginTop="2dp" />
 
             <TextView
                 android:id="@+id/permissionStatus"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Nicht angefordert"
-                android:textSize="12sp"
+                android:textSize="10sp"
                 android:textStyle="italic"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="2dp"
                 tools:text="Gewährt" />
 
         </LinearLayout>
@@ -68,10 +68,11 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Anfordern"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="4dp"
+            android:textSize="12sp"
             tools:text="Anfordern" />
 
     </LinearLayout>
 
-</com.google.android.material.card.MaterialCardView>
+</androidx.cardview.widget.CardView>
 

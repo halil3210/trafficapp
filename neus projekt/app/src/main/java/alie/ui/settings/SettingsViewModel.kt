@@ -1,8 +1,10 @@
 package alie.ui.settings
 
 import android.app.Application
+import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import alie.data.backup.BlockingRulesBackupManager
 import alie.data.preferences.AppPreferences
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
@@ -10,6 +12,7 @@ import kotlinx.coroutines.launch
 class SettingsViewModel(application: Application) : AndroidViewModel(application) {
 
     private val preferences = AppPreferences(application)
+    private val backupManager = BlockingRulesBackupManager(application)
 
     // Monitoring preferences
     val autoStartMonitoring: Flow<Boolean> = preferences.autoStartMonitoring
@@ -28,6 +31,13 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     val lastExportTime: Flow<Long> = preferences.lastExportTime
     val autoExportEnabled: Flow<Boolean> = preferences.autoExportEnabled
     val exportIntervalDays: Flow<Int> = preferences.exportIntervalDays
+
+    // Custom notification settings
+    val notifyBlockedApps: Flow<Boolean> = preferences.notifyBlockedApps
+    val notifyTrafficWarnings: Flow<Boolean> = preferences.notifyTrafficWarnings
+    val notifyVpnStatus: Flow<Boolean> = preferences.notifyVpnStatus
+    val notifyHighTraffic: Flow<Boolean> = preferences.notifyHighTraffic
+    val trafficWarningThreshold: Flow<Long> = preferences.trafficWarningThreshold
 
     fun setAutoStartMonitoring(value: Boolean) {
         viewModelScope.launch {
@@ -95,9 +105,57 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    // Custom notification setters
+    fun setNotifyBlockedApps(value: Boolean) {
+        viewModelScope.launch {
+            preferences.setNotifyBlockedApps(value)
+        }
+    }
+
+    fun setNotifyTrafficWarnings(value: Boolean) {
+        viewModelScope.launch {
+            preferences.setNotifyTrafficWarnings(value)
+        }
+    }
+
+    fun setNotifyVpnStatus(value: Boolean) {
+        viewModelScope.launch {
+            preferences.setNotifyVpnStatus(value)
+        }
+    }
+
+    fun setNotifyHighTraffic(value: Boolean) {
+        viewModelScope.launch {
+            preferences.setNotifyHighTraffic(value)
+        }
+    }
+
+    fun setTrafficWarningThreshold(bytes: Long) {
+        viewModelScope.launch {
+            preferences.setTrafficWarningThreshold(bytes)
+        }
+    }
+
     fun setLastExportTime(timestamp: Long) {
         viewModelScope.launch {
             preferences.setLastExportTime(timestamp)
         }
+    }
+
+    // Backup/Restore methods
+    suspend fun createBlockingRulesBackup(uri: Uri? = null): Result<String> {
+        return backupManager.createBackup(uri)
+    }
+
+    suspend fun restoreBlockingRulesBackup(uri: Uri): Result<String> {
+        return backupManager.restoreBackup(uri)
+    }
+
+    fun getAvailableBackups(): List<BlockingRulesBackupManager.BackupInfo> {
+        return backupManager.getBackupInfo()
+    }
+
+    fun cleanupOldBackups(keepCount: Int = 5) {
+        backupManager.cleanupOldBackups(keepCount)
     }
 }

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- High Contrast Theme -->
+    <style name="Theme.TrafficMonitor.HighContrast" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <!-- High Contrast Primary Colors -->
+        <item name="colorPrimary">@color/high_contrast_primary</item>
+        <item name="colorPrimaryVariant">@color/high_contrast_primary</item>
+        <item name="colorOnPrimary">@color/high_contrast_on_primary</item>
+
+        <!-- High Contrast Secondary Colors -->
+        <item name="colorSecondary">@color/high_contrast_primary</item>
+        <item name="colorSecondaryVariant">@color/high_contrast_primary</item>
+        <item name="colorOnSecondary">@color/high_contrast_on_primary</item>
+
+        <!-- High Contrast Surface Colors -->
+        <item name="colorSurface">@color/high_contrast_surface</item>
+        <item name="colorOnSurface">@color/high_contrast_on_surface</item>
+        <item name="colorSurfaceVariant">@color/high_contrast_surface</item>
+        <item name="colorOnSurfaceVariant">@color/high_contrast_on_surface</item>
+
+        <!-- High Contrast Error Colors -->
+        <item name="colorError">@color/high_contrast_error</item>
+        <item name="colorOnError">@color/high_contrast_on_error</item>
+
+        <!-- High Contrast Background -->
+        <item name="android:colorBackground">@color/high_contrast_background</item>
+        <item name="colorOnBackground">@color/high_contrast_on_surface</item>
+
+        <!-- Status bar color -->
+        <item name="android:statusBarColor">@color/high_contrast_primary</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
+
+        <!-- Window attributes -->
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+
+    <!-- High Contrast Splash Theme -->
+    <style name="Theme.TrafficMonitor.HighContrast.Splash" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <!-- High Contrast Colors -->
+        <item name="colorPrimary">@color/high_contrast_primary</item>
+        <item name="colorPrimaryVariant">@color/high_contrast_primary</item>
+        <item name="colorOnPrimary">@color/high_contrast_on_primary</item>
+
+        <!-- Splash background -->
+        <item name="android:windowBackground">@color/high_contrast_primary</item>
+        <item name="android:statusBarColor">@color/high_contrast_primary</item>
+        <item name="android:navigationBarColor">@color/high_contrast_primary</item>
+
+        <!-- Window attributes -->
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+    </style>
+</resources>

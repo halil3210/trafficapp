@@ -17,6 +17,7 @@ class AppListAdapter(
 
     // Traffic data map: packageName -> (incoming, outgoing)
     private var trafficData: Map<String, Pair<Long, Long>> = emptyMap()
+    private var liveTrafficEnabled: Boolean = false
 
     /**
      * Update traffic data for apps
@@ -25,6 +26,17 @@ class AppListAdapter(
         trafficData = data
         // Notify all visible items to update
         notifyItemRangeChanged(0, itemCount)
+    }
+
+    /**
+     * Enable or disable live traffic display
+     */
+    fun setLiveTrafficEnabled(enabled: Boolean) {
+        if (liveTrafficEnabled != enabled) {
+            liveTrafficEnabled = enabled
+            // Notify all visible items to update
+            notifyItemRangeChanged(0, itemCount)
+        }
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AppViewHolder {
@@ -36,7 +48,7 @@ class AppListAdapter(
     override fun onBindViewHolder(holder: AppViewHolder, position: Int) {
         val appInfo = getItem(position)
         val traffic = trafficData[appInfo.packageName]
-        holder.bind(appInfo, traffic)
+        holder.bind(appInfo, traffic, liveTrafficEnabled)
     }
 
     class AppViewHolder(
@@ -51,7 +63,7 @@ class AppListAdapter(
         private val systemAppIndicator: TextView = itemView.findViewById(R.id.systemAppIndicator) as TextView
         private val trafficInfo: TextView? = itemView.findViewById(R.id.trafficInfo) as? TextView
 
-        fun bind(appInfo: AppInfo, traffic: Pair<Long, Long>?) {
+        fun bind(appInfo: AppInfo, traffic: Pair<Long, Long>?, liveTrafficEnabled: Boolean) {
             appIcon.setImageDrawable(appInfo.icon)
             appName.text = appInfo.appName
             appPackage.text = appInfo.packageName
@@ -64,9 +76,9 @@ class AppListAdapter(
                 View.GONE
             }
 
-            // Update traffic info if available
+            // Update traffic info if available and live traffic is enabled
             trafficInfo?.let { textView ->
-                if (traffic != null && (traffic.first > 0 || traffic.second > 0)) {
+                if (liveTrafficEnabled && traffic != null && (traffic.first > 0 || traffic.second > 0)) {
                     val incoming = formatBytes(traffic.first)
                     val outgoing = formatBytes(traffic.second)
                     textView.text = "↓ $incoming ↑ $outgoing"
@@ -76,9 +88,33 @@ class AppListAdapter(
                 }
             }
 
+            // Set accessibility information
+            setupAccessibility(appInfo, traffic)
+
             itemView.setOnClickListener {
                 onAppClick(appInfo)
             }
+        }
+
+        private fun setupAccessibility(appInfo: AppInfo, traffic: Pair<Long, Long>?) {
+            val context = itemView.context
+
+            // Set content description for the app icon
+            val appType = if (appInfo.isSystemApp) context.getString(R.string.system_app) else context.getString(R.string.user_app)
+            appIcon.contentDescription = "${appInfo.appName} $appType"
+
+            // Set content description for the entire item
+            val trafficDesc = if (traffic != null && (traffic.first > 0 || traffic.second > 0)) {
+                val incoming = formatBytes(traffic.first)
+                val outgoing = formatBytes(traffic.second)
+                ", ${context.getString(R.string.traffic_data)} ↓ $incoming ↑ $outgoing"
+            } else {
+                ", ${context.getString(R.string.no_traffic_data)}"
+            }
+
+            val versionDesc = ", ${context.getString(R.string.version)} ${appInfo.versionName}"
+
+            itemView.contentDescription = "${appInfo.appName}$trafficDesc$versionDesc. ${context.getString(R.string.tap_to_manage_blocking)}"
         }
 
         private fun formatBytes(bytes: Long): String {
